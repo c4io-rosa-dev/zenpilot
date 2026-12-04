@@ -35,3 +35,21 @@ def no_navigation_guard(request, monkeypatch):
     from zenpilot.browser import Browser
 
     monkeypatch.setattr(Browser, "_refresh_guard", nothing)
+
+
+@pytest.fixture(autouse=True)
+def no_windows_popups(monkeypatch):
+    """Tests fake the platform's popups themselves: never show a real WinForms window on a Windows machine."""
+    from zenpilot import dialogs
+
+    monkeypatch.setattr(dialogs, "WINDOWS", False)
+
+
+@pytest.fixture
+def symlinks(tmp_path):
+    """Skip a test that makes symlinks where this user can't (Windows without Developer Mode)."""
+    try:
+        (tmp_path / ".can-symlink").symlink_to(tmp_path)
+    except OSError:
+        pytest.skip("making symlinks needs Developer Mode or admin rights on Windows")
+    (tmp_path / ".can-symlink").unlink()

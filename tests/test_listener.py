@@ -15,6 +15,7 @@ def linux(tmp_path, monkeypatch):
     """A fake /proc on Linux, with the port open. Add processes and listening sockets with the helpers."""
     me = tmp_path.stat().st_uid  # the files below are ours, so their owner stands for this user
     monkeypatch.setattr(zen, "MAC", False)
+    monkeypatch.setattr(zen, "WINDOWS", False)
     monkeypatch.setattr(zen.sys, "platform", "linux")
     monkeypatch.setattr(zen, "port_open", lambda port: True)
     monkeypatch.setattr(zen.os, "getuid", lambda: me, raising=False)
@@ -117,6 +118,7 @@ def test_the_check_can_be_skipped(linux, monkeypatch):
 @pytest.fixture
 def mac(monkeypatch):
     monkeypatch.setattr(zen, "MAC", True)
+    monkeypatch.setattr(zen, "WINDOWS", False)
     monkeypatch.setattr(zen, "port_open", lambda port: True)
     monkeypatch.setattr(zen.os, "getuid", lambda: 501, raising=False)
     monkeypatch.delenv(zen.TRUST_PORT, raising=False)
